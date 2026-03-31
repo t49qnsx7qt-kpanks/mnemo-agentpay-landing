@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mnemosyne + AgentPay | Brain & Wallet for AI Agents</title>
+    <meta name="description" content="The open-source cognitive memory engine and financial operating system for autonomous AI agents. Give your agents a brain and a wallet.">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Mnemosyne + AgentPay — Brain & Wallet for AI Agents">
+    <meta property="og:description" content="The open-source cognitive memory engine and financial operating system for autonomous AI agents.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mnemo-agentpay.dev">
+    <meta property="og:image" content="https://mnemo-agentpay.dev/og-image.png">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mnemosyne + AgentPay — Brain & Wallet for AI Agents">
+    <meta name="twitter:description" content="The open-source cognitive memory engine and financial operating system for autonomous AI agents.">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#129504;</text></svg>">
+
+    <style>
+        /* ========== RESET & BASE ========== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --bg-card: #161b22;
+            --border: #30363d;
+            --border-light: #484f58;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --accent-blue: #58a6ff;
+            --accent-blue-dim: #1f6feb;
+            --accent-green: #3fb950;
+            --accent-green-dim: #238636;
+            --accent-purple: #bc8cff;
+            --accent-orange: #f0883e;
+            --accent-red: #f85149;
+            --accent-cyan: #39d2c0;
+            --glow-blue: rgba(88, 166, 255, 0.15);
+            --glow-green: rgba(63, 185, 80, 0.15);
+            --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            --max-width: 1200px;
+            --section-padding: 120px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ========== GRID BACKGROUND ========== */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(88, 166, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(88, 166, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* ========== SCROLL ANIMATIONS ========== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* ========== NAV ========== */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            padding: 16px 0;
+            background: rgba(13, 17, 23, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+            transition: background 0.3s;
+        }
+
+        .nav-inner {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-brand .brand-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-cta {
+            background: var(--accent-blue-dim);
+            color: var(--text-primary) !important;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600 !important;
+            transition: background 0.2s, transform 0.2s !important;
+        }
+
+        .nav-cta:hover {
+            background: var(--accent-blue);
+            transform: translateY(-1px);
+        }
+
+        .nav-mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        /* ========== CONTAINER ========== */
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        section {
+            padding: var(--section-padding) 0;
+        }
+
+        /* ========== SECTION LABELS ========== */
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .section-label::before {
+            content: '';
+            width: 24px;
+            height: 1px;
+            background: var(--accent-blue);
+        }
+
+        .section-title {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 20px;
+        }
+
+        .section-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 640px;
+            line-height: 1.7;
+        }
+
+        /* ========== HERO ========== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding-top: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(ellipse, rgba(88, 166, 255, 0.08) 0%, rgba(63, 185, 80, 0.04) 40%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            max-width: 860px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(88, 166, 255, 0.1);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            border-radius: 50px;
+            padding: 6px 16px;
+            font-size: 13px;
+            color: var(--accent-blue);
+            font-weight: 500;
+            margin-bottom: 32px;
+        }
+
+        .hero-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .hero h1 {
+            font-size: clamp(40px, 7vw, 72px);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-cyan) 50%, var(--accent-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-sub {
+            font-size: clamp(16px, 2.5vw, 20px);
+            color: var(--text-secondary);
+            max-width: 680px;
+            margin: 0 auto 40px;
+            line-height: 1.7;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-blue-dim), var(--accent-blue));
+            color: #fff;
+            box-shadow: 0 0 20px rgba(88, 166, 255, 0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 40px rgba(88, 166, 255, 0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+            transform: translateY(-2px);
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            margin-top: 64px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat .number {
+            font-size: 28px;
+            font-weight: 800;
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+        }
+
+        .hero-stat .label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ========== PROBLEM SECTION ========== */
+        .problem-section {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            margin-top: 56px;
+        }
+
+        .problem-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            position: relative;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .problem-card:hover {
+            border-color: var(--accent-red);
+            transform: translateY(-4px);
+        }
+
+        .problem-card .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 20px;
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid rgba(248, 81, 73, 0.2);
+        }
+
+        .problem-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .problem-card p {
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* ========== DUAL STACK ========== */
+        .dual-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-top: 56px;
+        }
+
+        .stack-card {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .stack-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stack-card.brain {
+            background: linear-gradient(180deg, rgba(88, 166, 255, 0.05) 0%, var(--bg-secondary) 100%);
+        }
+
+        .stack-card.brain:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .stack-card.wallet {
+            background: linear-gradient(180deg, rgba(63, 185, 80, 0.05) 0%, var(--bg-secondary) 100%);
+        }
+
+        .stack-card.wallet:hover {
+            border-color: var(--accent-green);
+        }
+
+        .stack-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .stack-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .brain .stack-icon {
+            background: rgba(88, 166, 255, 0.1);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+        }
+
+        .wallet .stack-icon {
+            background: rgba(63, 185, 80, 0.1);
+            border: 1px solid rgba(63, 185, 80, 0.2);
+        }
+
+        .stack-card .stack-name {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .stack-card .stack-tagline {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            margin-top: 4px;
+        }
+
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .feature-list li .check {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .brain .feature-list li .check {
+            background: rgba(88, 166, 255, 0.15);
+            color: var(--accent-blue);
+        }
+
+        .wallet .feature-list li .check {
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--accent-green);
+        }
+
+        .test-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(63, 185, 80, 0.1);
+            border: 1px solid rgba(63, 185, 80, 0.2);
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--accent-green);
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .stack-links {
+            display: flex;
+            gap: 16px;
+            margin-top: auto;
+        }
+
+        .stack-link {
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: gap 0.2s;
+        }
+
+        .brain .stack-link { color: var(--accent-blue); }
+        .wallet .stack-link { color: var(--accent-green); }
+
+        .stack-link:hover {
+            gap: 10px;
+        }
+
+        /* ========== INTEGRATION SECTION ========== */
+        .integration-section {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .integration-logos {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin: 48px 0;
+        }
+
+        .integration-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: border-color 0.3s, color 0.3s, transform 0.3s;
+            min-width: 140px;
+        }
+
+        .integration-logo:hover {
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        .integration-logo .logo-icon {
+            font-size: 20px;
+        }
+
+        .code-block {
+            background: #0d1117;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .code-header {
+            background: var(--bg-tertiary);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .code-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .code-dot.red { background: #f85149; }
+        .code-dot.yellow { background: #f0883e; }
+        .code-dot.green { background: #3fb950; }
+
+        .code-filename {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: 8px;
+        }
+
+        .code-body {
+            padding: 24px;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            line-height: 1.8;
+            overflow-x: auto;
+        }
+
+        .code-body .line-num {
+            color: var(--text-muted);
+            user-select: none;
+            display: inline-block;
+            width: 24px;
+            text-align: right;
+            margin-right: 20px;
+        }
+
+        .code-body .keyword { color: #ff7b72; }
+        .code-body .string { color: #a5d6ff; }
+        .code-body .property { color: #d2a8ff; }
+        .code-body .variable { color: #ffa657; }
+        .code-body .comment { color: var(--text-muted); }
+        .code-body .function { color: #d2a8ff; }
+        .code-body .object { color: #79c0ff; }
+
+        /* ========== ARCHITECTURE ========== */
+        .arch-diagram {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 48px;
+            margin-top: 48px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .arch-diagram::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at center, rgba(88, 166, 255, 0.03), transparent 70%);
+            pointer-events: none;
+        }
+
+        .arch-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .arch-node {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px 32px;
+            text-align: center;
+            min-width: 160px;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .arch-node:hover {
+            transform: translateY(-2px);
+        }
+
+        .arch-node.agent { border-color: var(--accent-purple); }
+        .arch-node.agent:hover { border-color: var(--accent-purple); box-shadow: 0 0 20px rgba(188, 140, 255, 0.15); }
+        .arch-node.brain-node { border-color: var(--accent-blue); }
+        .arch-node.brain-node:hover { box-shadow: 0 0 20px rgba(88, 166, 255, 0.15); }
+        .arch-node.bridge { border-color: var(--accent-cyan); }
+        .arch-node.bridge:hover { box-shadow: 0 0 20px rgba(57, 210, 192, 0.15); }
+        .arch-node.wallet-node { border-color: var(--accent-green); }
+        .arch-node.wallet-node:hover { box-shadow: 0 0 20px rgba(63, 185, 80, 0.15); }
+
+        .arch-node .node-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .arch-node .node-label {
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: -0.01em;
+        }
+
+        .arch-node .node-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .arch-arrow {
+            font-size: 24px;
+            color: var(--text-muted);
+            padding: 0 12px;
+            flex-shrink: 0;
+        }
+
+        .arch-description {
+            margin-top: 32px;
+            color: var(--text-secondary);
+            font-size: 15px;
+            max-width: 640px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.7;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ========== NUMBERS ========== */
+        .numbers-section {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 24px;
+            margin-top: 56px;
+        }
+
+        .stat-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px 24px;
+            text-align: center;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-4px);
+        }
+
+        .stat-card .stat-number {
+            font-size: 36px;
+            font-weight: 800;
+            font-family: var(--font-mono);
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-card .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* ========== COMPARISON TABLE ========== */
+        .comparison-wrapper {
+            margin-top: 56px;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 700px;
+        }
+
+        .comparison-table thead {
+            background: var(--bg-tertiary);
+        }
+
+        .comparison-table th {
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .comparison-table th:first-child {
+            width: 220px;
+        }
+
+        .comparison-table th.highlight {
+            color: var(--accent-blue);
+            background: rgba(88, 166, 255, 0.05);
+        }
+
+        .comparison-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table td:first-child {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .comparison-table td.highlight {
+            background: rgba(88, 166, 255, 0.03);
+        }
+
+        .comparison-table tbody tr {
+            transition: background 0.2s;
+        }
+
+        .comparison-table tbody tr:hover {
+            background: rgba(88, 166, 255, 0.02);
+        }
+
+        .check-yes {
+            color: var(--accent-green);
+            font-weight: 700;
+        }
+
+        .check-no {
+            color: var(--text-muted);
+        }
+
+        .check-partial {
+            color: var(--accent-orange);
+        }
+
+        /* ========== BETA SECTION ========== */
+        .beta-section {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .beta-section::before {
+            content: '';
+            position: absolute;
+            bottom: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 600px;
+            background: radial-gradient(ellipse, rgba(63, 185, 80, 0.06) 0%, rgba(88, 166, 255, 0.04) 40%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .beta-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 64px;
+            text-align: center;
+            max-width: 720px;
+            margin: 48px auto 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .beta-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+        }
+
+        .beta-card h3 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 12px;
+        }
+
+        .beta-card .beta-sub {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-bottom: 32px;
+        }
+
+        .beta-spots {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid rgba(248, 81, 73, 0.2);
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 14px;
+            color: var(--accent-red);
+            font-weight: 600;
+            margin-bottom: 32px;
+        }
+
+        .beta-form {
+            display: flex;
+            gap: 12px;
+            max-width: 480px;
+            margin: 0 auto 32px;
+        }
+
+        .beta-form input {
+            flex: 1;
+            padding: 14px 18px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: var(--font-sans);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .beta-form input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .beta-form input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .beta-form button {
+            padding: 14px 24px;
+            background: linear-gradient(135deg, var(--accent-green-dim), var(--accent-green));
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            white-space: nowrap;
+        }
+
+        .beta-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(63, 185, 80, 0.3);
+        }
+
+        .beta-perks {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            text-align: center;
+        }
+
+        .beta-perk {
+            padding: 16px;
+        }
+
+        .beta-perk .perk-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .beta-perk .perk-title {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .beta-perk .perk-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* ========== FOOTER ========== */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 48px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 32px;
+        }
+
+        .footer-brand {
+            max-width: 280px;
+        }
+
+        .footer-brand .brand-name {
+            font-weight: 800;
+            font-size: 18px;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .footer-brand .brand-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 48px;
+        }
+
+        .footer-col h4 {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .footer-col ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .footer-col a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .footer-col a:hover {
+            color: var(--text-primary);
+        }
+
+        .footer-bottom {
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer-bottom .copy {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .footer-bottom .license {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 4px 12px;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --section-padding: 80px;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--bg-primary);
+                border-bottom: 1px solid var(--border);
+                flex-direction: column;
+                padding: 16px 24px;
+                gap: 16px;
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-mobile-toggle {
+                display: block;
+            }
+
+            .problem-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dual-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero-stats {
+                gap: 24px;
+                flex-wrap: wrap;
+            }
+
+            .arch-flow {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .arch-arrow {
+                transform: rotate(90deg);
+                padding: 8px 0;
+            }
+
+            .beta-card {
+                padding: 40px 24px;
+            }
+
+            .beta-form {
+                flex-direction: column;
+            }
+
+            .beta-perks {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                gap: 32px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stack-card {
+                padding: 28px;
+            }
+
+            .arch-diagram {
+                padding: 28px 16px;
+            }
+
+            .arch-node {
+                min-width: 120px;
+                padding: 16px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+
+    <!-- ========== NAVIGATION ========== -->
+    <nav>
+        <div class="nav-inner">
+            <a href="#" class="nav-brand">
+                <span class="brand-icon">M</span>
+                Mnemo + AgentPay
+            </a>
+            <button class="nav-mobile-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Toggle navigation">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <ul class="nav-links">
+                <li><a href="#problem">Problem</a></li>
+                <li><a href="#stack">The Stack</a></li>
+                <li><a href="#integration">Integration</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#numbers">Numbers</a></li>
+                <li><a href="#compare">Compare</a></li>
+                <li><a href="#beta" class="nav-cta">Early Access</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ========== HERO ========== -->
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <div class="hero-badge reveal">
+                <span class="dot"></span>
+                Open Source &middot; MIT Licensed
+            </div>
+
+            <h1 class="reveal reveal-delay-1">
+                Give Your AI Agents<br>
+                a <span class="gradient-text">Brain</span> and a <span class="gradient-text">Wallet</span>
+            </h1>
+
+            <p class="hero-sub reveal reveal-delay-2">
+                Mnemosyne + AgentPay &mdash; the open-source cognitive memory engine and financial operating system for autonomous AI agents.
+            </p>
+
+            <div class="hero-buttons reveal reveal-delay-3">
+                <a href="#beta" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 100 16A8 8 0 008 0zm3.78 5.22a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06 0L4.22 8.28a.75.75 0 011.06-1.06L7 8.94l3.72-3.72a.75.75 0 011.06 0z"/></svg>
+                    Get Early Access
+                </a>
+                <a href="https://github.com/jb-enterprise" class="btn btn-secondary" target="_blank" rel="noopener">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    View on GitHub
+                </a>
+            </div>
+
+            <div class="hero-stats reveal reveal-delay-4">
+                <div class="hero-stat">
+                    <div class="number">26</div>
+                    <div class="label">Math Models</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="number">666</div>
+                    <div class="label">Tests Passing</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="number">37+</div>
+                    <div class="label">API Endpoints</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="number">0</div>
+                    <div class="label">Direct Competitors</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== PROBLEM ========== -->
+    <section class="problem-section" id="problem">
+        <div class="container">
+            <div class="section-label reveal">The Problem</div>
+            <h2 class="section-title reveal reveal-delay-1">AI agents have amnesia and<br>no economic identity</h2>
+            <p class="section-subtitle reveal reveal-delay-2">Every framework gives you tool-calling and chains. None give your agents the ability to remember or earn.</p>
+
+            <div class="problem-grid">
+                <div class="problem-card reveal reveal-delay-1">
+                    <div class="card-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f85149" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    </div>
+                    <h3>Every session starts from zero</h3>
+                    <p>Your agent forgets every conversation, every user preference, every learned pattern. No persistent memory means no compounding intelligence.</p>
+                </div>
+                <div class="problem-card reveal reveal-delay-2">
+                    <div class="card-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f85149" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    </div>
+                    <h3>No way to transact</h3>
+                    <p>Agents can't pay for APIs, receive payment for services, or build financial trust. They're economically invisible.</p>
+                </div>
+                <div class="problem-card reveal reveal-delay-3">
+                    <div class="card-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f85149" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                    </div>
+                    <h3>Existing solutions are shallow</h3>
+                    <p>Key-value stores pretending to be memory. Payment rails that require human intervention. No real cognitive architecture or autonomous finance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== THE DUAL STACK ========== -->
+    <section id="stack">
+        <div class="container">
+            <div class="section-label reveal">The Dual Stack</div>
+            <h2 class="section-title reveal reveal-delay-1">Two systems. One integrated agent layer.</h2>
+            <p class="section-subtitle reveal reveal-delay-2">Mnemosyne handles cognition. AgentPay handles economics. Together they give your agent a complete identity.</p>
+
+            <div class="dual-grid">
+                <!-- MNEMOSYNE -->
+                <div class="stack-card brain reveal reveal-delay-1">
+                    <div class="stack-header">
+                        <div class="stack-icon">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" stroke-linecap="round"><path d="M12 2a7 7 0 017 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 01-2 2h-4a2 2 0 01-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 017-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg>
+                        </div>
+                        <span class="stack-name">Mnemosyne</span>
+                    </div>
+                    <p class="stack-tagline">Neuroscience-Grade Memory for AI Agents</p>
+
+                    <ul class="feature-list">
+                        <li>
+                            <span class="check">&#10003;</span>
+                            <span><strong>12 mathematical models</strong> &mdash; Ebbinghaus, FSRS, Hopfield, Lyapunov stability, and more</span>
+                        </li>
+                        <li>
+                            <span class="check">&#10003;</span>
+                            <span><strong>3-tier memory architecture</strong> &mdash; sensory buffer, working memory, long-term consolidation</span>
+                        </li>
+                        <li>
+                            <span class="check">&#10003;</span>
+                            <span><strong>Dream consolidation cycles</strong> &mdash; offline memory reorganization and pattern extraction</span>
+                        </li>
+                        <li>
+                            <span class="check">&#10003;</span>
+                            <span><strong>Multi-agent namespace isolation</strong> &mdash; each agent has private cognitive space</span>
+                        </li>
+                        <li>
+                            <span class="check">&#10003;</span>
+                            <span><strong>MnemoCoin token economy</strong> &mdash; memory operations backed by tokenized compute</span>
+                        </li>
+                    </ul>
+
+                    <div class="test-badge">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="#3fb950"><path d="M8 0a8 8 0 100 16A8 8 0 008 0zm3.78 5.22a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06 0L4.22 8.28a.75.75 0 011.06-1.06L7 8.94l3.72-3.72a.75.75 0 011.06 0z"/></svg>
+                        452 tests passing
+                    </div>
+
+                    <div class="stack-links">
+                        <a href="https://github.com/jb-enterprise/mnemosyne" class="stack-link" target="_blank" rel="noopener">GitHub <span>&rarr;</span></a>
+                        <a href="#" class="stack-link">Documentation <span>&rarr;</span></a>
+                    </div>
+                </div>
+
+                <!-- AGENTPAY -->
+                <div class="stack-card wallet reveal reveal-delay-2">
+                    <div class="stack-header">
+                        <div class="stack-icon">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><circle cx="17" cy="15" r="1"/></svg>
+                        </div>
+                        <span class="stack-name">AgentPay</span>
+                    </div>
+                    <p class="stack-tagline">Agent Finance as a Service</p>
+
+                    <ul class="feature-list">
+                        <li>
+                            <span class="check">&#10003;</span>
+                            <span><strong>Artificial Immune System</strong> &mdash; bio-inspired fraud detection with self/non-self discrimination</span>
+                        </li>
+                        <li>
+                            <span class="check">&#10003;</span>
+                            <span><strong>Neurochemical homeostasis</strong> &mdash; self-healing financial circuits with dopamine/cortisol analogs</span>
+                        </li>
+                        <li>
+                            <span class="check">&#10003;</span>
+                            <span><strong>Prospect theory reputation</strong> &mdash; loss aversion (&lambda;=2.0) for behavioral trust scoring</span>
+                        </li>
+                        <li>
+                            <span class="check">&#10003;</span>
+                            <span><strong>Bayesian trust with uncertainty</strong> &mdash; Beta-distribution belief tracking for every agent</span>
+                        </li>
+                        <li>
+                            <span class="check">&#10003;</span>
+                            <span><strong>Escrow + double-entry ledger</strong> &mdash; GAAP-grade bookkeeping for agent economies</span>
+                        </li>
+                    </ul>
+
+                    <div class="test-badge">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="#3fb950"><path d="M8 0a8 8 0 100 16A8 8 0 008 0zm3.78 5.22a.75.75 0 010 1.06l-4.25 4.25a.75.75 0 01-1.06 0L4.22 8.28a.75.75 0 011.06-1.06L7 8.94l3.72-3.72a.75.75 0 011.06 0z"/></svg>
+                        214 tests passing
+                    </div>
+
+                    <div class="stack-links">
+                        <a href="https://github.com/jb-enterprise/agentpay-roa" class="stack-link" target="_blank" rel="noopener">GitHub <span>&rarr;</span></a>
+                        <a href="#" class="stack-link">Documentation <span>&rarr;</span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== INTEGRATION ========== -->
+    <section class="integration-section" id="integration">
+        <div class="container">
+            <div class="section-label reveal">Integration</div>
+            <h2 class="section-title reveal reveal-delay-1">Works with everything</h2>
+            <p class="section-subtitle reveal reveal-delay-2">Drop into your existing stack. Three lines to connect memory and finance to any agent framework.</p>
+
+            <div class="integration-logos reveal reveal-delay-2">
+                <div class="integration-logo">
+                    <span class="logo-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+                    </span>
+                    LangChain
+                </div>
+                <div class="integration-logo">
+                    <span class="logo-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m-7.07-3.93l4.24-4.24m4.24-4.24l4.24-4.24M1 12h6m6 0h6M4.93 4.93l4.24 4.24m4.24 4.24l4.24 4.24"/></svg>
+                    </span>
+                    LangGraph
+                </div>
+                <div class="integration-logo">
+                    <span class="logo-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    </span>
+                    OpenClaw
+                </div>
+                <div class="integration-logo">
+                    <span class="logo-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                    </span>
+                    Claude / MCP
+                </div>
+                <div class="integration-logo">
+                    <span class="logo-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                    </span>
+                    CrewAI
+                </div>
+                <div class="integration-logo">
+                    <span class="logo-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </span>
+                    Python
+                </div>
+                <div class="integration-logo">
+                    <span class="logo-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M3 9h18"/></svg>
+                    </span>
+                    TypeScript
+                </div>
+                <div class="integration-logo">
+                    <span class="logo-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
+                    </span>
+                    Docker
+                </div>
+            </div>
+
+            <div class="code-block reveal reveal-delay-3">
+                <div class="code-header">
+                    <span class="code-dot red"></span>
+                    <span class="code-dot yellow"></span>
+                    <span class="code-dot green"></span>
+                    <span class="code-filename">agent.ts</span>
+                </div>
+                <div class="code-body">
+                    <div><span class="line-num">1</span><span class="keyword">import</span> { <span class="object">Mnemo</span> } <span class="keyword">from</span> <span class="string">'@mnemo/sdk'</span>;</div>
+                    <div><span class="line-num">2</span><span class="keyword">import</span> { <span class="object">AgentPay</span> } <span class="keyword">from</span> <span class="string">'@agentpay/sdk'</span>;</div>
+                    <div><span class="line-num">3</span></div>
+                    <div><span class="line-num">4</span><span class="comment">// Connect your agent's brain</span></div>
+                    <div><span class="line-num">5</span><span class="keyword">const</span> <span class="variable">brain</span> = <span class="keyword">new</span> <span class="object">Mnemo</span>({ <span class="property">baseUrl</span>: <span class="string">'http://localhost:8000'</span> });</div>
+                    <div><span class="line-num">6</span></div>
+                    <div><span class="line-num">7</span><span class="comment">// Connect your agent's wallet</span></div>
+                    <div><span class="line-num">8</span><span class="keyword">const</span> <span class="variable">wallet</span> = <span class="keyword">new</span> <span class="object">AgentPay</span>({ <span class="property">baseUrl</span>: <span class="string">'http://localhost:3000'</span> });</div>
+                    <div><span class="line-num">9</span></div>
+                    <div><span class="line-num">10</span><span class="comment">// Your agent now has memory and money</span></div>
+                    <div><span class="line-num">11</span><span class="keyword">await</span> <span class="variable">brain</span>.<span class="function">store</span>(<span class="string">'user_prefers_dark_mode'</span>, { <span class="property">value</span>: <span class="keyword">true</span> });</div>
+                    <div><span class="line-num">12</span><span class="keyword">await</span> <span class="variable">wallet</span>.<span class="function">charge</span>(<span class="string">'api-call'</span>, { <span class="property">amount</span>: <span class="string">0.002</span> });</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== ARCHITECTURE ========== -->
+    <section id="architecture">
+        <div class="container">
+            <div class="section-label reveal">Architecture</div>
+            <h2 class="section-title reveal reveal-delay-1">Event-driven. Decoupled. Composable.</h2>
+            <p class="section-subtitle reveal reveal-delay-2">Both systems communicate through an event bridge, enabling real-time cognitive-financial feedback loops.</p>
+
+            <div class="arch-diagram reveal reveal-delay-3">
+                <div class="arch-flow">
+                    <div class="arch-node agent">
+                        <div class="node-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#bc8cff" stroke-width="2" stroke-linecap="round"><path d="M12 2a5 5 0 015 5v3H7V7a5 5 0 015-5z"/><rect x="3" y="10" width="18" height="12" rx="2"/><circle cx="12" cy="16" r="1"/></svg>
+                        </div>
+                        <div class="node-label">AI Agent</div>
+                        <div class="node-sub">Any framework</div>
+                    </div>
+
+                    <div class="arch-arrow">&rarr;</div>
+
+                    <div class="arch-node brain-node">
+                        <div class="node-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" stroke-linecap="round"><path d="M12 2a7 7 0 017 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 01-2 2h-4a2 2 0 01-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 017-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg>
+                        </div>
+                        <div class="node-label">Mnemosyne</div>
+                        <div class="node-sub">Cognitive engine</div>
+                    </div>
+
+                    <div class="arch-arrow">&harr;</div>
+
+                    <div class="arch-node bridge">
+                        <div class="node-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#39d2c0" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                        </div>
+                        <div class="node-label">Event Bridge</div>
+                        <div class="node-sub">Async messaging</div>
+                    </div>
+
+                    <div class="arch-arrow">&harr;</div>
+
+                    <div class="arch-node wallet-node">
+                        <div class="node-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><circle cx="17" cy="15" r="1"/></svg>
+                        </div>
+                        <div class="node-label">AgentPay</div>
+                        <div class="node-sub">Financial OS</div>
+                    </div>
+                </div>
+
+                <p class="arch-description">
+                    Memory events trigger financial actions (e.g., charge for storage) while financial events update cognitive state (e.g., budget awareness). The bridge handles schema validation, routing, and dead-letter queues &mdash; zero coupling between systems.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== NUMBERS ========== -->
+    <section class="numbers-section" id="numbers">
+        <div class="container">
+            <div class="section-label reveal">By the Numbers</div>
+            <h2 class="section-title reveal reveal-delay-1">Built on real math, not marketing</h2>
+            <p class="section-subtitle reveal reveal-delay-2">Every subsystem is backed by peer-reviewed research. Every claim is backed by passing tests.</p>
+
+            <div class="stats-grid">
+                <div class="stat-card reveal reveal-delay-1">
+                    <div class="stat-number">26</div>
+                    <div class="stat-label">Mathematical Models<br><small style="color:var(--text-muted)">12 Mnemo + 14 AgentPay</small></div>
+                </div>
+                <div class="stat-card reveal reveal-delay-2">
+                    <div class="stat-number">666</div>
+                    <div class="stat-label">Tests Passing<br><small style="color:var(--text-muted)">452 + 214 combined</small></div>
+                </div>
+                <div class="stat-card reveal reveal-delay-3">
+                    <div class="stat-number">37+</div>
+                    <div class="stat-label">API Endpoints<br><small style="color:var(--text-muted)">REST + WebSocket</small></div>
+                </div>
+                <div class="stat-card reveal reveal-delay-4">
+                    <div class="stat-number">20</div>
+                    <div class="stat-label">Peer-Reviewed Citations<br><small style="color:var(--text-muted)">Published research</small></div>
+                </div>
+                <div class="stat-card reveal reveal-delay-1">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Direct Competitors<br><small style="color:var(--text-muted)">First of its kind</small></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== COMPARISON ========== -->
+    <section id="compare">
+        <div class="container">
+            <div class="section-label reveal">Comparison</div>
+            <h2 class="section-title reveal reveal-delay-1">Not even close</h2>
+            <p class="section-subtitle reveal reveal-delay-2">Existing tools solve fragments of the problem. We solve the whole thing.</p>
+
+            <div class="comparison-wrapper reveal reveal-delay-3">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th class="highlight">Mnemo + AgentPay</th>
+                            <th>Mem0</th>
+                            <th>Zep</th>
+                            <th>Stripe</th>
+                            <th>Skyfire</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cognitive memory architecture</td>
+                            <td class="highlight check-yes">&#10003; 3-tier + dream cycles</td>
+                            <td class="check-partial">~ Key-value only</td>
+                            <td class="check-partial">~ Session summaries</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                        </tr>
+                        <tr>
+                            <td>Mathematical forgetting models</td>
+                            <td class="highlight check-yes">&#10003; 12 models (Ebbinghaus, FSRS...)</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                        </tr>
+                        <tr>
+                            <td>Agent-to-agent payments</td>
+                            <td class="highlight check-yes">&#10003; Native A2A + escrow</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-partial">~ Human-initiated</td>
+                            <td class="check-partial">~ API credits only</td>
+                        </tr>
+                        <tr>
+                            <td>Bio-inspired fraud detection</td>
+                            <td class="highlight check-yes">&#10003; Artificial Immune System</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-partial">~ Rule-based</td>
+                            <td class="check-no">&mdash;</td>
+                        </tr>
+                        <tr>
+                            <td>Behavioral trust scoring</td>
+                            <td class="highlight check-yes">&#10003; Bayesian + prospect theory</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-partial">~ Simple scoring</td>
+                        </tr>
+                        <tr>
+                            <td>Token economy</td>
+                            <td class="highlight check-yes">&#10003; AGENTCOIN + MnemoCoin</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-partial">~ Credits</td>
+                        </tr>
+                        <tr>
+                            <td>Multi-agent namespace isolation</td>
+                            <td class="highlight check-yes">&#10003; Full isolation</td>
+                            <td class="check-partial">~ Basic</td>
+                            <td class="check-yes">&#10003;</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                        </tr>
+                        <tr>
+                            <td>Open source</td>
+                            <td class="highlight check-yes">&#10003; MIT License</td>
+                            <td class="check-yes">&#10003;</td>
+                            <td class="check-partial">~ Partial</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                        </tr>
+                        <tr>
+                            <td>Self-healing financial circuits</td>
+                            <td class="highlight check-yes">&#10003; Neurochemical homeostasis</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                            <td class="check-no">&mdash;</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== BETA ========== -->
+    <section class="beta-section" id="beta">
+        <div class="container">
+            <div class="section-label reveal" style="text-align:center;justify-content:center;">Early Access</div>
+            <h2 class="section-title reveal reveal-delay-1" style="text-align:center;">Join the Private Beta</h2>
+
+            <div class="beta-card reveal reveal-delay-2">
+                <div class="beta-spots">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="#f85149"><circle cx="8" cy="8" r="8"/></svg>
+                    10 spots available for early access developers
+                </div>
+
+                <p class="beta-sub">Be among the first to build agents with real memory and real money.</p>
+
+                <form class="beta-form" onsubmit="handleBeta(event)">
+                    <input type="email" placeholder="you@company.dev" required aria-label="Email address">
+                    <button type="submit">Request Access</button>
+                </form>
+
+                <div class="beta-perks">
+                    <div class="beta-perk">
+                        <div class="perk-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <div class="perk-title">Free Access</div>
+                        <div class="perk-desc">Full platform access during beta period</div>
+                    </div>
+                    <div class="beta-perk">
+                        <div class="perk-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                        </div>
+                        <div class="perk-title">Direct Founder Channel</div>
+                        <div class="perk-desc">Slack channel with the engineering team</div>
+                    </div>
+                    <div class="beta-perk">
+                        <div class="perk-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#bc8cff" stroke-width="2" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        </div>
+                        <div class="perk-title">Shape the API</div>
+                        <div class="perk-desc">Your feedback directly influences the roadmap</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer>
+        <div class="container">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <div class="brand-name">Mnemosyne + AgentPay</div>
+                    <p class="brand-desc">The cognitive memory engine and financial operating system for autonomous AI agents. Built by J&amp;B Enterprise LLC.</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-col">
+                        <h4>Product</h4>
+                        <ul>
+                            <li><a href="https://github.com/jb-enterprise/mnemosyne" target="_blank" rel="noopener">Mnemosyne GitHub</a></li>
+                            <li><a href="https://github.com/jb-enterprise/agentpay-roa" target="_blank" rel="noopener">AgentPay GitHub</a></li>
+                            <li><a href="#">Documentation</a></li>
+                            <li><a href="#">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Community</h4>
+                        <ul>
+                            <li><a href="#">Discord</a></li>
+                            <li><a href="#">Twitter / X</a></li>
+                            <li><a href="#">Discussions</a></li>
+                            <li><a href="#">Contributing</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Legal</h4>
+                        <ul>
+                            <li><a href="#">Privacy Policy</a></li>
+                            <li><a href="#">Terms of Service</a></li>
+                            <li><a href="#">Security</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span class="copy">&copy; 2026 J&amp;B Enterprise LLC. All rights reserved.</span>
+                <span class="license">
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8.75.75a.75.75 0 00-1.5 0V2h-3a.75.75 0 000 1.5h3V6H3.25a2.25 2.25 0 00-2.25 2.25v4.5A2.25 2.25 0 003.25 15h9.5A2.25 2.25 0 0015 12.75v-4.5A2.25 2.25 0 0012.75 6H8.75V3.5h3a.75.75 0 000-1.5h-3V.75z"/></svg>
+                    MIT License
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+        // Intersection Observer for scroll reveal animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const navHeight = document.querySelector('nav').offsetHeight;
+                    const targetPos = target.getBoundingClientRect().top + window.pageYOffset - navHeight;
+                    window.scrollTo({ top: targetPos, behavior: 'smooth' });
+                }
+                // Close mobile nav
+                document.querySelector('.nav-links').classList.remove('open');
+            });
+        });
+
+        // Beta form handler
+        function handleBeta(e) {
+            e.preventDefault();
+            const email = e.target.querySelector('input').value;
+            const btn = e.target.querySelector('button');
+            const originalText = btn.textContent;
+
+            // In production, this would POST to your API
+            btn.textContent = 'Sent!';
+            btn.style.background = 'var(--accent-green)';
+
+            // Open mailto as fallback
+            window.location.href = `mailto:beta@jbenterprise.dev?subject=Mnemo+AgentPay+Beta+Request&body=Email: ${encodeURIComponent(email)}%0A%0AI'd like to join the Mnemosyne + AgentPay private beta.`;
+
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+            }, 3000);
+        }
+
+        // Animate stat numbers on scroll
+        const statObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = el.textContent.replace('+', '');
+                    const suffix = el.textContent.includes('+') ? '+' : '';
+                    const num = parseInt(target);
+
+                    if (isNaN(num)) return;
+
+                    let current = 0;
+                    const duration = 1500;
+                    const step = num / (duration / 16);
+                    const timer = setInterval(() => {
+                        current += step;
+                        if (current >= num) {
+                            el.textContent = num + suffix;
+                            clearInterval(timer);
+                        } else {
+                            el.textContent = Math.floor(current) + suffix;
+                        }
+                    }, 16);
+
+                    statObserver.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.stat-number, .hero-stat .number').forEach(el => {
+            statObserver.observe(el);
+        });
+
+        // Nav background on scroll
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            const scroll = window.pageYOffset;
+
+            if (scroll > 100) {
+                nav.style.borderBottomColor = 'rgba(48, 54, 61, 0.8)';
+            } else {
+                nav.style.borderBottomColor = 'rgba(48, 54, 61, 0.5)';
+            }
+
+            lastScroll = scroll;
+        }, { passive: true });
+    </script>
+</body>
+</html>
