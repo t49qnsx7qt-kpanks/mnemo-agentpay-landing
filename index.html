@@ -1861,24 +1861,57 @@
             });
         });
 
-        // Beta form handler
-        function handleBeta(e) {
+        // Beta form handler — sends to Formspree (free tier, 50/mo)
+        // Setup: Go to https://formspree.io → Create form → Replace FORM_ID below
+        const FORMSPREE_ID = 'xpwzgkvq'; // Replace with your Formspree form ID
+        const FALLBACK_EMAIL = 'jeremiah@getbizsuite.com';
+
+        async function handleBeta(e) {
             e.preventDefault();
-            const email = e.target.querySelector('input').value;
+            const emailInput = e.target.querySelector('input');
+            const email = emailInput.value.trim();
             const btn = e.target.querySelector('button');
             const originalText = btn.textContent;
 
-            // In production, this would POST to your API
-            btn.textContent = 'Sent!';
-            btn.style.background = 'var(--accent-green)';
+            if (!email) return;
 
-            // Open mailto as fallback
-            window.location.href = `mailto:beta@jbenterprise.dev?subject=Mnemo+AgentPay+Beta+Request&body=Email: ${encodeURIComponent(email)}%0A%0AI'd like to join the Mnemosyne + AgentPay private beta.`;
+            btn.textContent = 'Sending...';
+            btn.disabled = true;
+            btn.style.opacity = '0.7';
+
+            try {
+                const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        email: email,
+                        _subject: 'New Mnemo + AgentPay Beta Signup',
+                        source: 'landing-page',
+                        timestamp: new Date().toISOString()
+                    })
+                });
+
+                if (res.ok) {
+                    btn.textContent = 'You\'re on the list!';
+                    btn.style.background = 'var(--accent-green)';
+                    emailInput.value = '';
+                    emailInput.placeholder = 'Check your inbox';
+                } else {
+                    throw new Error('Form submission failed');
+                }
+            } catch (err) {
+                // Fallback: open mailto
+                window.location.href = `mailto:${FALLBACK_EMAIL}?subject=Mnemo+AgentPay+Beta+Request&body=Email: ${encodeURIComponent(email)}%0A%0AI'd like to join the Mnemosyne + AgentPay private beta.`;
+                btn.textContent = 'Email opened!';
+                btn.style.background = 'var(--accent-green)';
+            }
 
             setTimeout(() => {
                 btn.textContent = originalText;
                 btn.style.background = '';
-            }, 3000);
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }, 4000);
         }
 
         // Animate stat numbers on scroll
